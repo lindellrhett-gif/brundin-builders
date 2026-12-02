@@ -264,6 +264,7 @@
           </ul>
         </div>
         <form class="estimate-form" id="estimate-form">
+          <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" style="display: none">
           <div class="field">
             <label for="name">Name</label>
             <input id="name" name="name" autocomplete="name" required>
@@ -320,7 +321,7 @@
   </aside>
 
   <script>
-    // Set to the form service URL (for example https://formspree.io/f/xxxxxxx) to deliver requests by email.
+    // Paste the Formspree form endpoint (https://formspree.io/f/...) here to deliver requests by email.
     // While empty, the form falls back to opening the visitor's email app with the message filled in.
     var FORM_ENDPOINT = '';
     var TO_EMAIL = 'Brundinbuilders@outlook.com';
@@ -340,10 +341,18 @@
         note.textContent = 'Opening your email app. If nothing opens, call or text (701) 739-5121.';
         return;
       }
+      var payload = {
+        subject: 'Estimate request: ' + data.project,
+        _gotcha: f._gotcha.value,
+        name: data.name, phone: data.phone, project: data.project, details: data.details
+      };
+      // Sent only when filled in, so a reply goes to the visitor.
+      if (data.email) payload.email = data.email;
       btn.disabled = true;
+      note.textContent = 'Sending…';
       fetch(FORM_ENDPOINT, {
         method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify(data)
+        body: JSON.stringify(payload)
       }).then(function (r) {
         if (!r.ok) throw new Error('bad response');
         f.reset();
